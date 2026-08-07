@@ -40,7 +40,12 @@ rm -rf "$orig_dir/.git"
 # 2. Vendor Rust crates, strip prebuilt Windows binaries, sanitize checksums.
 (
     cd "$orig_dir"
-    cargo vendor
+    # `cargo vendor` only prints the source-replacement configuration; it
+    # does not enable the vendor directory itself.  Keep upstream's existing
+    # Cargo configuration (notably its aliases) and append that configuration
+    # to it, so the offline Launchpad build resolves crates from ./vendor.
+    mkdir -p .cargo
+    cargo vendor >> .cargo/config.toml
     find vendor \( -iname '*.dll' -o -iname '*.exe' \) -delete
     python3 "$PKG_ROOT/debian/sanitize-vendor-checksums.py"
 )
