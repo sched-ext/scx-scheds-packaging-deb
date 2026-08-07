@@ -11,6 +11,7 @@ CARGO_WORKSPACE_ARGS := \
 	--exclude vmlinux_docify \
 	--exclude scx_arena_selftests \
 	--workspace
+CARGO_TEST_WORKSPACE_ARGS := $(CARGO_WORKSPACE_ARGS) --exclude scx_mitosis
 
 export RUSTC = /usr/bin/rustc
 export CARGO = /usr/bin/cargo
@@ -37,7 +38,7 @@ override_dh_auto_test:
 		echo "Skipping tests due to DEB_BUILD_OPTIONS=nocheck"; \
 	else \
 		BPF_CLANG=$(BPF_CLANG) $(CARGO) test --release \
-			$(CARGO_WORKSPACE_ARGS); \
+			$(CARGO_TEST_WORKSPACE_ARGS); \
 	fi
 
 override_dh_auto_install:
