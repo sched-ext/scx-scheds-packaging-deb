@@ -9,11 +9,11 @@ checksums must be removed as well. Quilt and other patch tools can also create
 import json
 import shutil
 import sys
+import argparse
 from pathlib import Path
 
 
-def read_files_excluded():
-    copyright = Path("debian/copyright")
+def read_files_excluded(copyright):
     if not copyright.is_file():
         return []
 
@@ -31,9 +31,9 @@ def read_files_excluded():
     return entries
 
 
-def remove_files_excluded():
+def remove_files_excluded(copyright):
     removed = 0
-    for pattern in read_files_excluded():
+    for pattern in read_files_excluded(copyright):
         for path in Path(".").glob(pattern):
             if path.is_dir():
                 shutil.rmtree(path)
@@ -45,10 +45,16 @@ def remove_files_excluded():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--copyright", type=Path, default=Path("debian/copyright"),
+        help="DEP-5 copyright file containing Files-Excluded entries",
+    )
+    args = parser.parse_args()
     vendor = Path("vendor")
     if not vendor.is_dir():
         return 0
-    remove_files_excluded()
+    remove_files_excluded(args.copyright)
     changed = 0
     for cksum in vendor.rglob(".cargo-checksum.json"):
         try:

@@ -33,10 +33,13 @@ dpkg-buildpackage -S -us -uc -d
 1. Reads the upstream version from `debian/changelog`.
 2. Clones `sched-ext/scx` at the matching `v<version>` tag.
 3. Vendors Rust crates, configures Cargo to use the vendor directory during
-   offline builds, strips prebuilt Windows binaries, and sanitizes the vendor
-   checksums.
-4. Creates `scx_<version>.orig.tar.gz` (without `debian/` inside).
-5. Overlays this branch's `debian/` directory to produce the source tree.
+   offline builds, and sanitizes vendor checksums without removing vendored
+   crate content.
+4. Generates crate-specific DEP-5 copyright metadata from the final vendored
+   source tree using each crate's `Cargo.toml` package metadata and bundled
+   legal notices as a fallback.
+5. Creates `scx_<version>.orig.tar.gz` (without `debian/` inside).
+6. Overlays this branch's `debian/` directory to produce the source tree.
 
 ## Upstream
 

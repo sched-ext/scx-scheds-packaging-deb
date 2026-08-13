@@ -37,7 +37,7 @@ echo "Cloning ${UPSTREAM_URL} at ${upstream_tag}..."
 git clone --depth 1 --branch "$upstream_tag" "$UPSTREAM_URL" "$orig_dir"
 rm -rf "$orig_dir/.git"
 
-# 2. Vendor Rust crates, strip prebuilt Windows binaries, sanitize checksums.
+# 2. Vendor Rust crates and sanitize checksums.
 (
     cd "$orig_dir"
     # `cargo vendor` only prints the source-replacement configuration; it
@@ -46,8 +46,8 @@ rm -rf "$orig_dir/.git"
     # to it, so the offline Launchpad build resolves crates from ./vendor.
     mkdir -p .cargo
     cargo vendor >> .cargo/config.toml
-    find vendor \( -iname '*.dll' -o -iname '*.exe' \) -delete
-    python3 "$PKG_ROOT/debian/sanitize-vendor-checksums.py"
+    python3 "$PKG_ROOT/debian/sanitize-vendor-checksums.py" \
+        --copyright "$PKG_ROOT/debian/copyright"
 )
 
 # 3. Create the orig tarball (no debian/ inside).
@@ -59,6 +59,11 @@ tar --create --gzip \
 
 # 4. Overlay debian/ to produce the source build tree.
 cp -r debian "$orig_dir/"
+
+# The source package must carry crate-specific DEP-5 metadata for the exact
+# vendor tree in the orig tarball. This is generated after overlaying debian/
+# so the packaging-only branch remains a template rather than stale metadata.
+python3 "$orig_dir/debian/update-vendor-copyright" --source-root "$orig_dir"
 
 echo "Done."
 ls -ltrah "$orig_tarball"
