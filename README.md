@@ -19,7 +19,7 @@ here to produce a buildable Debian source tree.
 
 ## Building a source package
 
-Requirements: `git`, `cargo`, `python3`, `dpkg-dev`, and the build
+Requirements: `git`, `cargo-1.91`, `python3`, `dpkg-dev`, and the build
 dependencies listed in `debian/control`.
 
 ```sh
@@ -27,6 +27,22 @@ dependencies listed in `debian/control`.
 cd scx-<version>
 dpkg-buildpackage -S -us -uc -d
 ```
+
+To prepare source packages for both supported Ubuntu series from the same
+vendored orig tarball, pass the series names to `build.sh`:
+
+```sh
+./build.sh noble resolute
+
+(cd scx-<version>-noble && dpkg-buildpackage -S -us -uc -d)
+(cd scx-<version>-resolute && dpkg-buildpackage -S -us -uc -d)
+```
+
+The generated source trees use distinct PPA revisions of the form
+`<version>ppa1~ubuntu24.04.1` and `<version>ppa1~ubuntu26.04.1`, and their
+changelog distribution fields target Noble and Resolute respectively. With no
+series arguments, `build.sh` retains the version and distribution from the
+repository's `debian/changelog`.
 
 `build.sh`:
 
@@ -39,7 +55,8 @@ dpkg-buildpackage -S -us -uc -d
    source tree using each crate's `Cargo.toml` package metadata and bundled
    legal notices as a fallback.
 5. Creates `scx_<version>.orig.tar.gz` (without `debian/` inside).
-6. Overlays this branch's `debian/` directory to produce the source tree.
+6. Overlays this branch's `debian/` directory to produce either the default
+   source tree or one source tree per requested Ubuntu series.
 
 ## Upstream
 

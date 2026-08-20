@@ -1,5 +1,7 @@
-scx (1.1.2-1) noble; urgency=medium
+scx (1.1.2-1) resolute; urgency=medium
 
   * New upstream release v1.1.2.
+  * Build with the Rust 1.91 toolchain on Noble and Resolute.
+  * Support preparing source packages for both Ubuntu series.
 
  -- Andrea Righi <arighi@nvidia.com>  Fri, 14 Aug 2026 09:30:00 +0200
