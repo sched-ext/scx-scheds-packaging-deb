@@ -9,12 +9,12 @@
 #
 # Run from the root of the packaging-only branch (where debian/ lives).
 # Pass one or more Ubuntu series to prepare distinct source trees for them,
-# for example: ./build.sh noble resolute
+# for example: ./build.sh noble resolute stonking
 
 set -e
 
 UPSTREAM_URL="${UPSTREAM_URL:-https://github.com/sched-ext/scx}"
-SUPPORTED_SERIES="noble resolute"
+SUPPORTED_SERIES="noble resolute stonking"
 
 if [[ ! -d debian ]]; then
     echo "ERROR: run from the packaging branch root (debian/ not found)"
@@ -24,7 +24,7 @@ fi
 PKG_ROOT="$(pwd)"
 
 usage() {
-    echo "Usage: $0 [noble] [resolute]"
+    echo "Usage: $0 [noble] [resolute] [stonking]"
 }
 
 seen_series=""
@@ -103,6 +103,7 @@ prepare_source_tree() {
         case "$series" in
             noble) ubuntu_version="24.04" ;;
             resolute) ubuntu_version="26.04" ;;
+            stonking) ubuntu_version="26.10" ;;
         esac
         series_version="${version}ppa1~ubuntu${ubuntu_version}.1"
         sed -i \
