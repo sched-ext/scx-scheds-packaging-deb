@@ -13,8 +13,9 @@ CARGO_WORKSPACE_ARGS := \
 	--workspace
 CARGO_TEST_WORKSPACE_ARGS := $(CARGO_WORKSPACE_ARGS) --exclude scx_mitosis
 
-export RUSTC = /usr/bin/rustc
-export CARGO = /usr/bin/cargo
+export RUSTC = /usr/bin/rustc-1.91
+export RUSTDOC = /usr/bin/rustdoc-1.91
+export CARGO = /usr/bin/cargo-1.91
 export BPF_CLANG = /usr/bin/clang
 export TARGET = $(shell $(RUSTC) -vV | sed -n 's/^host: //p')
 
